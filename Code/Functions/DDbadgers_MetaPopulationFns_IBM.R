@@ -13,7 +13,8 @@ ddHmat <- function(stagenames, dispersal_stages,
                    npatches,
                    group_size,                 # current size of every group
                    max_group,                  # carrying capacity (single value or vector)
-                   steepness = 0.3) {          # higher = sharper preference for low density
+                   steepness = 0.2) {          # higher = sharper preference for low density. 
+                                               # set to 0.2 to allow some low density attraction but avoids very 
   
   if (!all(dispersal_stages %in% stagenames)) {
     stop("dispersal_stages must all be present in stagenames.")
@@ -27,13 +28,12 @@ ddHmat <- function(stagenames, dispersal_stages,
   
   # attractiveness weight per patch: ~1 when empty, 0.5 at xhalf, -> 0 when large
   weight <- 1 / (1 + exp(steepness * (group_size - xhalf)))  # this is not probability - needs to sum to 1
-  weight[group_size > max_group] <- 0            # full patches are not attractive
-  
+
   # convert weights to probabilities that sum to 1 across patches
-  if (sum(weight) < 1e-12) {
-    p_arrive <- rep(1 / npatches, npatches)  # all saturated: equal chance
+  if (sum(weight) < 1e-12) {   # if all patches are full
+    p_arrive <- rep(1 / npatches, npatches)  # equal chance of arrival in all patches
   } else {
-    p_arrive <- round(weight / sum(weight), 3)
+    p_arrive <- round(weight / sum(weight), 3)  # otherwise, what is the relative weight 
   }
   
   Hmat <- matrix(0, nrow = npatches, ncol = length(stagenames))
@@ -49,6 +49,7 @@ ddHmat <- function(stagenames, dispersal_stages,
 
 # DD moving projection function as IBM -----
 # incorporating density dependent movement probs in projection function
+# ISSUES - this function not running, gives err
 proj_meta_DDdisp_norem_IBM <- function(Umat,
                                        initial,
                                        params,
@@ -141,11 +142,12 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
     #### Arrival process: Needs updating to density dependence! for now, let's
     #say probability of arrival is equal for all patches other than the
     #departure patch
-    prob_arrival <- ddHmat(stagenames, dispersal_stages, # names of all stages, names of only dispersing stages
-                           npatches, # number of patches
-                           group_size = sizes,
+    prob_arrival <- ddHmat(stagenames, dispersal_stages,
+                           npatches,
+                           group_size = sizes,                 # current size of every group
                            max_group,                  # carrying capacity (single value or vector)
-                           steepness = 0.3)
+                           steepness = 0.2
+                           )
     
     # individuals arriving to patches
     arrivers <- matrix(0, nrow=npatches, ncol=length(stagenames))   # individuals arriving in other patches
@@ -163,7 +165,8 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
         destinations<- sample(x = arrival_patches, 
                               size = subleavers[s],
                               replace = TRUE,
-                              prob = prob_arrival[arrival_patches])
+                              prob = prob_arrival[arrival_patches,s])  # changing index for correct number of probabilities
+       
         subarrivers[,s]<- tabulate(destinations, nbins = npatches)
       }
       arrivers<- arrivers + subarrivers
@@ -195,9 +198,9 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
       subbirths<- rpois(postdispVec[Ipatch[I_Af]], repro)
       # Those offspring are female with binomial probability 0.5:
       female_births<- rbinom(n=1, size=sum(subbirths), prob=0.5)
-      male_births<- sum(subbirths) - female_births
+      male_births<- sum(subbirths) - female_births       # any non-female births assigned male 
       
-      births[Ipatch[I_Yf]]<- female_births
+      births[Ipatch[I_Yf]]<- female_births   # births at start of year that survive until yearling age at the start of year i+1
       births[Ipatch[I_Ym]]<- male_births
       }
     
@@ -219,7 +222,7 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
     postsurvVec[yearlingmales]<- 0
     
     # Finally, we add the postsurvival vector and the births to get next year's counts:
-    Vec[(i+1),]<- postsurvVec + births
+    Vec[(i+1),]<- postsurvVec + births   # combining yearling and adult survival with surviving cubs born this
     
     # group sizes next year
     sizes <- vector()
@@ -506,10 +509,11 @@ proj_meta_fixeddisp_norem_IBM <- function(Umat,
       for (s in I_leavers){
         # sample.int indexes into arrival_patches: sample() on a single patch number
         # (npatches = 2) would sample from 1:x and send leavers to the wrong patch
-        destinations<- arrival_patches[sample.int(n = length(arrival_patches), 
-                                                  size = subleavers[s],
-                                                  replace = TRUE)]
-        subarrivers[,s]<- tabulate(destinations, nbins=npatches)
+        destinations<- sample(x = arrival_patches, 
+                              size = subleavers[s],
+                              replace = TRUE,
+                              prob = prob_arrival[arrival_patches])
+        subarrivers[,s]<- tabulate(destinations, nbins = npatches)
       }
       arrivers<- arrivers + subarrivers
     }
@@ -606,6 +610,13 @@ proj_meta_fixeddisp_norem_IBM <- function(Umat,
 
 
 
+## JC notes - important to think through order in individual model
+## Removals carried out jun - nov after births and cub survival. 
+## Our year starts immediately before moving, then reproduction THEN births.  
+## Current order = move (for rep opportunity), mate and births happen simultaneously, Then we cull the new population size
+## Better order = births (from last years mating), move, mate, cull. 
+
+
 proj_meta_DDdisp_rem_IBM <- function(Umat,
                                      initial,
                                      stagedist,  # proportion of each stage (no longer used - individuals are sampled)
@@ -613,6 +624,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
                                      stagenames,
                                      npatches,
                                      time,
+                                     max_group, 
                                      DDapply="fertility",
                                      dispersal_stages = c("Adult_f", "Adult_m"),
                                      remyear = NULL,  # removal year = vector of years 
@@ -721,22 +733,31 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
     #### Arrival process: Needs updating to density dependence! for now, let's
     #say probability of arrival is equal for all patches other than the
     #departure patch
+    prob_arrival <- ddHmat(stagenames, dispersal_stages,
+                           npatches,
+                           group_size = sizes,                 # current size of every group
+                           max_group,                  # carrying capacity (single value or vector)
+                           steepness = 0.2)
+    
     # individuals arriving to patches
     arrivers <- matrix(0, nrow=npatches, ncol=length(stagenames))   # individuals arriving in other patches
     for (p in 1:npatches){
       Ipatch <- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
       subleavers<- leavers[Ipatch]
-      if (sum(subleavers)<1){ next }
+      if (sum(subleavers)<1){ next }   # only continues if there are individuals leaving current patch
       # possible destinations
       arrival_patches <- setdiff(1:npatches, p)   # setdiff compares differences between dataframes, removes p from all other patches
+      # destinations for the number of individuals (currently, we sum all the
+      # individuals leaving a given location. Would need to update if
+      # probability of arrival was stage-specific)
       subarrivers<- matrix(0, nrow=npatches, ncol=length(stagenames))
       for (s in I_leavers){
-        # sample.int indexes into arrival_patches: sample() on a single patch number
-        # (npatches = 2) would sample from 1:x and send leavers to the wrong patch
-        destinations<- arrival_patches[sample.int(n = length(arrival_patches), 
-                                                  size = subleavers[s],
-                                                  replace = TRUE)]
-        subarrivers[,s]<- tabulate(destinations, nbins=npatches)
+        destinations<- sample(x = arrival_patches, 
+                              size = subleavers[s],
+                              replace = TRUE,
+                              prob = prob_arrival[arrival_patches,s])  # changing index for correct number of probabilities
+        
+        subarrivers[,s]<- tabulate(destinations, nbins = npatches)
       }
       arrivers<- arrivers + subarrivers
     }
@@ -790,7 +811,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
     postsurvVec[yearlingmales]<- 0
     
     # Finally, we add the postsurvival vector and the births to get next year's counts:
-    Vec[(i+1),]<- postsurvVec + births
+    Vec[(i+1),]<- postsurvVec + births    # cubs are not included in our population size - should not be including births in our vec entry
     
     # checking for removal years --------
     # removals are taken from the projected population (row i+1), the same point
@@ -798,7 +819,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
     if (as.character(i) %in% names(rem_index)) {  # if year i is present in remyear index
       idx <- rem_index[as.character(i)]     # idx = 1: remyear. What removal year are we 
       
-      projN <- sum(Vec[(i + 1), ])   # number of individuals available to remove
+      preN <- sum(Vec[i , ])   # number of individuals available to remove - should be this year total (i instead of i+1)
       
       # FIRST YEAR
       if(idx == 1){       # when idx = 1, remove 70% with goal 
@@ -847,6 +868,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
       
       # removing individuals: drawn without replacement from each group, so the
       # stage removed is proportional to stage abundance and counts can never go negative
+      # instead, we want to sample group and individual based on probability (equal for all patches, based on stagedist) until removal goal
       thisRemvec <- rep(0, nStages*npatches)
       for (p in 1:npatches){
         Ipatch <- (1+4*(p-1)):(4*p)

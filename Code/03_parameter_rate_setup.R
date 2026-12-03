@@ -67,14 +67,13 @@ ssd0 <- ssd(proj0, vis = FALSE)
 stagedist <- round(ssd0$stageMat[100,], 3)   # final dist used as ssd, rounded to 3 sf
 maxN <- max(proj0$pop)
 
-plateau_rick <- exp(-params$b * maxN) # val when N = 160 (plateau) =  0.2927426  (ricker value at plateau)   
+plateau_rick <- exp(-params$b * maxN) # val when N = maximum (plateau) =  ricker value at plateau
 #  want plateau when N = 28 
 new_b <- log(plateau_rick)/-28    ## solving for new_b exp(-new_b * 28) = 0.2927426
 
 # updated param set up - tighter DD with smaller beta
-# updated param set up - tighter DD with smaller beta
 meta_params <- params 
-meta_params$b = new_b
+meta_params$b = new_b    # this value is leading to groups above 40 individuals in IBM projections. needs tightening for the IBM implementation
 
 
 # setting up new initial vecs to match smaller group sizes
