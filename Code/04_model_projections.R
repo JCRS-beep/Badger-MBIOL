@@ -16,7 +16,7 @@ proj0 <- multi.rem(Umat,
                   params = params, 
                   stagenames = stages,
                   time = 20, 
-                  DDapply="Fmat", 
+                   
                   intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                   remyear = NULL, 
                   rem_strat = NULL ,  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -36,7 +36,7 @@ rep_proj0 <- repeat.proj(func = "goal",
                          params = params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                          remyear = NULL, 
                          rem_strat =NULL ,  # if specified removals, "adults, females, yearling females... 
@@ -54,7 +54,7 @@ rep_proj1 <- repeat.proj(func = "goal",
                          params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                          remyear = 5, 
                          rem_strat = "random" ,  # if specified removals, "adults, females, yearling females... 
@@ -73,7 +73,7 @@ rep_proj2 <- repeat.proj(func = "goal",
                          params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                          remyear = 5, 
                          rem_strat = 4,  # adult males
@@ -91,7 +91,7 @@ rep_proj3 <- repeat.proj(func = "goal",
                          params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                          remyear = 5, 
                          rem_strat = 2 ,  # 2 = Af 
@@ -112,7 +112,7 @@ du_proj1 <- repeat.proj(func = "goal",
                         params, 
                         stagenames = stages,
                         time = 20, 
-                        DDapply="Fmat", 
+                         
                         intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                         remyear = c(5,6),  
                         rem_strat = "random" ,  # if specified removals, "adults, females, yearling females... 
@@ -131,7 +131,7 @@ du_proj2 <- repeat.proj(func = "goal",
                         params = params, 
                         stagenames = stages,
                         time = 20, 
-                        DDapply="Fmat", 
+                         
                         intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                         remyear = c(5,6),  
                         rem_strat = 4 ,  # adult male 
@@ -149,7 +149,7 @@ du_proj3 <- repeat.proj(func = "goal",
                         params = params, 
                         stagenames = stages,
                         time = 20, 
-                        DDapply="Fmat", 
+                         
                         intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                         remyear = c(5,6), 
                         rem_strat = 2 ,  # 2 = Af 
@@ -171,7 +171,7 @@ multi_proj1 <- repeat.proj(func = "goal",
                            params = params,  
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 70,  
                          remyear = c(5:9), 
                          rem_strat = "random" , 
@@ -189,7 +189,7 @@ multi_proj2 <- repeat.proj(func = "goal",
                            params = params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 70,  # percentage REMOVED
                          remyear =  c(5:9), 
                          rem_strat = 4 ,  
@@ -207,7 +207,7 @@ multi_proj3 <- repeat.proj(func = "goal",
                          params = params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 70,  
                          remyear =  c(5:9), 
                          rem_strat = 2 ,  # 2 = Af 
@@ -227,7 +227,7 @@ cont_proj1 <- repeat.proj(func = "prop",  # removing perentage each year instead
                          params, 
                          stagenames = stages,
                          time = 20, 
-                         DDapply="Fmat", 
+                          
                          intensity= 10,     # lower removal percent as longer duration
                          remyear =  c(5:19),    # from years 5 - 19 of projection.
                          rem_strat = "random" ,  
@@ -243,7 +243,7 @@ cont_proj2 <- repeat.proj(func = "prop",
                           params, 
                           stagenames = stages,
                           time = 20, 
-                          DDapply="Fmat", 
+                           
                           intensity= 10,  
                           remyear =  c(5:19), 
                           rem_strat = 4 ,  # 4 = Am 
@@ -259,7 +259,7 @@ cont_proj3 <- repeat.proj(func = "prop",
                           params, 
                           stagenames = stages,
                           time = 20, 
-                          DDapply="Fmat", 
+                           
                           intensity= 10,  
                           remyear =  c(5:19), 
                           rem_strat = 2 ,  # 2 = Af 

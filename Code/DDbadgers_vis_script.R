@@ -8,7 +8,6 @@ MOD_meta_fixeddisp_norem<- function(Umat,
                                      stagenames,
                                      npatches,
                                      time,
-                                     DDapply="fertility",
                                      dispersal_prob = 0.1,
                                      dispersal_stages = c("Adult_f", "Adult_m"),
                                      return.vec=TRUE){
@@ -146,7 +145,7 @@ MOD_meta_fixeddisp_norem<- function(Umat,
       
       # ricker density dependence
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN, stagenames,   
                           subNf,        
                           subNm)    
       
@@ -219,7 +218,7 @@ MOD_meta_fixeddisp_norem<- function(Umat,
 
 # running projection to visualise
 output <- MOD_meta_fixeddisp_norem(threepatch_Umat, n0_3patch, params, stages, 
-                                   npatches=3, DDapply = 'fertility', time = 30,
+                                   npatches=3,  time = 30,
                                    dispersal_prob=0.1, 
                                    dispersal_stages = c("Adult_f", "Adult_m"),
                                    return.vec = TRUE)
@@ -296,7 +295,7 @@ new_params <- data.frame(Sc_max= rogers_cub_survival,
 n0_small_3patch <- round(c((initials[1,]/4), (initials[74,]/4), (initials[3,]/4)))
 
 output <- proj_meta_fixeddisp_norem(threepatch_Umat, n0_small_3patch, new_params, stages, 
-                                   npatches=3, DDapply = 'fertility', time = 100,
+                                   npatches=3,  time = 100,
                                    dispersal_prob=0.1, 
                                    dispersal_stages = c("Adult_f", "Adult_m"),
                                    return.vec = TRUE)

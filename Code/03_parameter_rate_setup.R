@@ -55,7 +55,6 @@ proj0 <- multi.rem(umat,
                    params = params, 
                    stagenames = stages,
                    time = 100, 
-                   DDapply="Fmat", 
                    intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                    remyear = NULL, 
                    rem_strat = NULL ,  # if specified removals, "adults, females, yearlings, males, yearling females, 

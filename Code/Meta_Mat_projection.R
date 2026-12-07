@@ -304,7 +304,7 @@ meta.proj <- function(Umat,   # vector of stage names
       this_amat <- apply.DD(params, 
                             Umat, 
                             thisN,   # yearling and adults POST MOVEMENT 
-                            DDapply ="fertility", 
+                            
                             stagenames,   # Stages in life cycle graph 
                             thisNf,        # Adult female abundance
                             thisNm         # Adult males

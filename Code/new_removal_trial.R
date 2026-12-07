@@ -39,7 +39,7 @@ multi.rem <- function(umat,   # MAX SURVIVAL
                       params, 
                       stagenames, 
                       time,     
-                      DDapply="fertility", 
+                       
                       intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                       remyear = integer(0),  # removal year = vector of years 
                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -104,7 +104,7 @@ multi.rem <- function(umat,   # MAX SURVIVAL
     
     # ricker density dependence each year
     thisN <- sum(Vec[i,])  # pop sizes sums row i for cols included in N
-    thisAmat <- apply.DD(params, umat, thisN, DDapply, stagenames,   
+    thisAmat <- apply.DD(params, umat, thisN,  stagenames,   
                          thisNf,        
                          thisNm)    
     
@@ -261,7 +261,7 @@ proj0 <- multi.rem(umat,   # MAX SURVIVAL
                    params, 
                    stagenames = stages, 
                    time = 25,     
-                   DDapply="fertility", 
+                    
                    intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                    remyear = integer(0),  # removal year = vector of years 
                    rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -297,7 +297,7 @@ proj1 <- multi.rem(umat,   # MAX SURVIVAL
                    params, 
                    stagenames = stages, 
                    time = 50,     
-                   DDapply="fertility", 
+                    
                    intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                    remyear = c(10:13),  # removal year = vector of years 
                    rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -333,7 +333,7 @@ proj2 <- multi.rem(umat,   # MAX SURVIVAL
                    params, 
                    stagenames = stages, 
                    time = 50,     
-                   DDapply="fertility", 
+                    
                    intensity= 70,  # percentage you want REMOVED from pop at time T=ry
                    remyear = c(10:19),  # removal year = vector of years 
                    rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 

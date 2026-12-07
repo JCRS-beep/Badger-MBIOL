@@ -64,7 +64,6 @@ ricker <- function(params, N){   # Using params (b) and population size input
 apply.DD <- function(params, 
                      Umat, 
                      N,   # yearling and adults
-                     DDapply="fertility", 
                      stagenames,   # Stages in life cycle graph 
                      Nf,        # Adult female abundance
                      Nm             # Adult males
@@ -77,7 +76,6 @@ apply.DD <- function(params,
   f <- mating.func(params,     # density dependent parameters
                         Nf,        # Adult  females
                         Nm)             # Adult  males
-                         
   
   # constructing Amat
   Amat <- Umat
@@ -85,21 +83,10 @@ apply.DD <- function(params,
   Amat[1,2] <- 0.5* f* S 
   Amat[3,2] <- 0.5* f* S 
   
-  # applying based on method
-  if(DDapply %in% c("matrix", "Matrix"))  {
-    Amat_N <- Amat*rick  
-    
-  } else if(DDapply %in% c("Survival", "survival", "Umat")){
-    Umat_N <- Umat*rick
-    Amat_N <- Amat + Umat_N # how to combine?
-    
-  } else if(DDapply  %in% c("Fertility", "fertility", "Fmat")) {
-    # embedd mating func?
     f_N <- f*rick
     Amat_N <- Amat
     Amat_N[1,2] <- 0.5 * f_N * S 
-    Amat_N[3,2] <- 0.5 * f_N * S 
-  }
+    Amat_N[3,2] <- 0.5 * f_N * S
   
   return(Amat_N) 
 }
@@ -109,7 +96,6 @@ apply.DD <- function(params,
 #  N: effective pop size (can be total, NAdults, other, but explain in comments) 
 #  Fmat: matrix with reproductive params (can be created by mating.func) 
 #  Umat: survival matrix
-#  DDapply= across which elements ricker is applied - entire matrix (Amat), survival (Umat), Fertility (Fmat) or recruitment (applies twice to fmat - cub survival and females reproducing
 # Use:  Creates a density dependent Amat depending on DDapplication to existing matrices, Uma and Fmat
 
 # why is remvec negative?
@@ -118,7 +104,6 @@ rem.proj <- function(Umat,   # MAX SURVIVAL
                      params, 
                      stagenames, 
                      time, 
-                     DDapply="fertility", 
                      intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                      remyear = integer(0),  # removal year = vector of years 
                      rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -180,7 +165,7 @@ rem.proj <- function(Umat,   # MAX SURVIVAL
     
     # ricker density dependence each year
     thisN <- sum(Vec[i,])  # pop sizes sums row i for cols included in N
-    thisAmat <- apply.DD(params, Umat, thisN, DDapply, stagenames,   
+    thisAmat <- apply.DD(params, Umat, thisN, stagenames,   
                          thisNf,        
                          thisNm  
                         )    
@@ -330,7 +315,6 @@ multi.rem <- function(Umat,   # MAX SURVIVAL
                       params, 
                       stagenames, 
                       time,     
-                      DDapply="fertility", 
                       intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                       remyear = integer(0),  # removal year = vector of years 
                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -396,7 +380,7 @@ multi.rem <- function(Umat,   # MAX SURVIVAL
     
     # ricker density dependence each year
     thisN <- sum(Vec[i,])  # pop sizes sums row i for cols included in N
-    thisAmat <- apply.DD(params, Umat, thisN, DDapply, stagenames,   
+    thisAmat <- apply.DD(params, Umat, thisN, stagenames,   
                          thisNf,        
                          thisNm)    
     
@@ -519,7 +503,6 @@ multi.rem <- function(Umat,   # MAX SURVIVAL
 #  params: defined in other funcs, importantly b, 
 #  stagenames: vec of stage classes and sex (2 stage classes should have stagenames length 4)
 #  time: projection interval
-#  DDapply= how is density dep applied (matrix, fertility, survival, recruitment)
 #  return.vec= abundance stage class matrix returned? defaults FALSE
 # Use - project an initial population vector over t years using density dependence at each time step to adjust vital rates in matrix. 
 # Outputs - out
@@ -692,7 +675,6 @@ repeat.proj <- function(func = "goal",
                         params,
                         stagenames, # needed for mating func
                         time = 20, 
-                        DDapply="fertility", 
                         intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                         remyear = NULL,  # removal year = decrease from following year
                         rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -715,7 +697,6 @@ repeat.proj <- function(func = "goal",
                            params, 
                            stagenames,
                            time, 
-                           DDapply,
                            intensity,  # percentage you want REMOVED from pop at time T=ry
                            remyear,  # removal year = decrease from following year
                            rem_strat,  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -728,7 +709,6 @@ repeat.proj <- function(func = "goal",
                              params, 
                               stagenames,
                               time, 
-                              DDapply,
                               intensity,  # percentage you want REMOVED from pop at time T=ry
                               remyear,  # removal year = decrease from following year
                               rem_strat,  # if specified removals, "adults, females, yearlings, males, yearling females, 

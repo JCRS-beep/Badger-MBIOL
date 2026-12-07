@@ -60,16 +60,21 @@ ddDmat_IBM <- function(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", 
 
 # Issues in this - clashes between stagenames used - some ned to include pregnant_females while stages remain 4
 
-proj_meta_DDdisp_norem_IBM <- function(Umat,
-                                       initial,
-                                       params,
-                                       stagenames,    # must now include pregnant females!
-                                       npatches,
-                                       time,
-                                       max_group = 28,
-                                       DDapply="fertility",
-                                       dispersal_stages = c("Adult_f", "Adult_m"),
-                                       return.vec=TRUE){
+updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
+                                     initial,
+                                     stagedist,  # proportion of each stage (no longer used - individuals are sampled)
+                                     params,
+                                     stagenames = c("Yealring_f", "Yealring_m", "Adult_f", "Adult_m"),  
+                                     npatches,
+                                     time,
+                                     max_group = 28,
+                                     survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"),
+                                     dispersal_stages = c("Adult_f", "Adult_m"),
+                                     remyear = NULL,  # removal year = vector of years 
+                                     rem_strat = "random",  # not used
+                                     bias = NULL,           # not used
+                                     return.vec= TRUE, 
+                                     return.remvec = FALSE){
   # input checks
   if (time <= 1) {stop("Time must be a positive integer")
   } else {time <- as.integer(time)}
@@ -105,10 +110,10 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
          'Yearling_f', 'Adult_f', 'Yearling_m' and 'Adult_m'")
   }
   
-  # Check that the stages identified as dispersers are found in stagenames:
-  I_leavers<- which(stagenames %in% dispersal_stages)    # issues - pregnant females not in stagenames but ARE in dispersal stages
+  # Check that the stages identified as dispersers are found in the stages surveyed at start of timestep:
+  I_leavers<- which(survey_stages %in% dispersal_stages)    
   if (length(I_leavers)!= length(dispersal_stages)){
-    stop("Check names of dispersal stages - the number of stagenames identified 
+    stop("Check names of dispersal stages - the number of stages identified 
          as dispersers does not match the number of dispersal stages specified.")
   }
   
@@ -139,20 +144,23 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
     # getting index positions for each stage
     yearlingfems <- seq(from=I_Yf, by=length(stagenames), to=length(Vec[i,]))
     adultfems <- seq(from=I_Af, by=length(stagenames), to=length(Vec[i,]))
-    
     yearlingmales<- seq(from=I_Ym, by=length(stagenames), to=length(Vec[i,]))
     adultmales<- seq(from=I_Am, by=length(stagenames), to=length(Vec[i,]))
-    
+    # filling in adbunance per group
     thisYearlingfems <- Vec[i, yearlingfems]
     thisYearlingmales <- Vec[i, yearlingmales]
     thisAdultmales <- Vec[i, adultmales]
     
-    totalAdultfems <- Vec[i, adultfems]
-    pregnantfems <- round(0.25 * totalAdultfems)    # how many of total are pregnant? 
+    totalAdultfems <- Vec[i, adultfems]   # total adult females both pregnant and not
+    thisPregnantfems <- round(0.25 * totalAdultfems)    # how many of total are pregnant? 
                                                      ### For now use 25%,but Check rogers 1997 (and analysis script) for DD prop reproducing
-    adultfems <- totalAdultfems - pregnantfems  # any remaining are not pregnant
+    thisAdultfems <- totalAdultfems - thisPregnantfems  # any remaining are not pregnant
     
-   # surveyVec <-     # tabulate these vecs to get a Vec style output of each stage
+    survey_vec <- vector(length = npatches * length(survey_stages))   
+    v <- c(thisYearlingfems, thisYearlingmales, thisAdultfems, thisAdultmales, thisPregnantfems)     # yf, ym, af, am, # paf in 5th position # 
+    survey_mat <- matrix(v, nrow = npatches, ncol = length(survey_vec), byrow = FALSE)
+   # survey_vec[] <- 
+      #as.data.frame(c(thisYearlingfems, thisYearlingmales, thisAdultmales, thisAdultfems, thisPregnantfems))     # tabulate these vecs to get a Vec style output of each stage
     
    
     ## dispersal process:
@@ -172,7 +180,7 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
     #### Arrival process: Needs updating to density dependence! for now, let's
     #say probability of arrival is equal for all patches other than the
     #departure patch
-    prob_arrival <- ddHmat(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"),
+    prob_arrival <- ddHmat(survey_stages,
                            dispersal_stages,
                            npatches,
                            group_size = sizes,                 # current size of every group
@@ -180,7 +188,7 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
                            steepness = 0.2)
     
     # individuals arriving to patches
-    arrivers <- matrix(0, nrow=npatches, ncol=length(stagenames))   # individuals arriving in other patches length = 5
+    arrivers <- matrix(0, nrow=npatches, ncol=length(survey_stages))   # individuals arriving in other patches length = 5
     for (p in 1:npatches){
       Ipatch <- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
       subleavers<- leavers[Ipatch]
@@ -189,7 +197,7 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
       arrival_patches <- setdiff(1:npatches, p)   # setdiff compares differences between dataframes, removes p from all other patches
       # destinations for the number of individuals (currently, we sum all individuals leaving a given location. 
       # Would need to update if probability of arrival was stage-specific)
-      subarrivers<- matrix(0, nrow=npatches, ncol=length(stagenames))
+      subarrivers<- matrix(0, nrow=npatches, ncol=length(survey_stages))
       for (s in I_leavers){
         destinations<- sample(x = arrival_patches, 
                               size = subleavers[s],

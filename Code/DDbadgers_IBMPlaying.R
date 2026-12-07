@@ -10,7 +10,6 @@ test <- proj_meta_nodisp_norem_IBM(threepatch_Umat,
                                    stages,
                                    npatches = 3,
                                    time = 30,
-                                   DDapply="fertility",
                                    return.vec=TRUE)
 (test_plot  <- meta_plot(test,   # output obj of dd.proj
                         y_val= "N",   # plot type - N or Vec 
@@ -40,7 +39,6 @@ out_np <- proj_meta_DDdisp_norem_IBM (threepatch_Umat,
                                    stages,
                                    npatches = 3,
                                    time = 30,
-                                   DDapply="fertility",
                                    dispersal_stages = c("Adult_f", "Adult_m"),
                                    return.vec= TRUE)
 
@@ -75,7 +73,7 @@ rem_test <- proj_meta_DDdisp_rem_IBM(threepatch_Umat,
                                      stages,
                                      npatches = 3,
                                      time = 30,
-                                     DDapply="fertility",
+                                     max_group = 28, 
                                      dispersal_stages = c("Adult_f", "Adult_m"),
                                      remyear = c(10:13),  # removal year = vector of years 
                                      rem_strat = "random",  # not used
@@ -124,7 +122,6 @@ rem_mp_test <- proj_meta_DDdisp_rem_IBM(threepatch_Umat,
                                      npatches = 3,
                                      time = 30,
                                      max_group = 28,  
-                                     DDapply="fertility",
                                      dispersal_stages = c("Adult_f", "Adult_m"),
                                      remyear = c(10:13),  # removal year = vector of years 
                                      rem_strat = "random",  # not used
@@ -164,4 +161,22 @@ ggsave(filename = "metaIBM_DDdisp_rem_newparams.png",
        path = here("Figs"), 
        bg = "white")
 
+
+
+## since we have changed the timestep organisation ----
+norem_test <- updated_proj_meta_DDdisp_rem_IBM(threepatch_Umat,    
+                                     n0_3patch,
+                                     stagedist,
+                                     params,
+                                     stages,
+                                     npatches = 3,
+                                     time = 30,
+                                     max_group = 28, 
+                                     survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"),
+                                     dispersal_stages = c("Adult_f", "Adult_m"),
+                                     remyear = NULL,  # removal year = vector of years 
+                                     rem_strat = "random",  # not used
+                                     bias = NULL,           # not used
+                                     return.vec=TRUE, 
+                                     return.remvec = TRUE)
 

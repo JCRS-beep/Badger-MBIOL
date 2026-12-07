@@ -27,7 +27,6 @@ MOD_meta_DDdisp_norem <- function(Umat,
                                    stagenames,
                                    npatches,
                                    time,
-                                   DDapply="fertility",
                                    max_group,        # vector of single value for carying capacity of each group
                                    dispersal_stages = c("Adult_f", "Adult_m"),
                                    return.vec=TRUE){
@@ -223,7 +222,7 @@ MOD_meta_DDdisp_norem <- function(Umat,
 
 # test 
 test_proj <- MOD_meta_DDdisp_norem(threepatch_Umat, n0_small_3patch, new_params, stages, 
-                                              npatches=3, DDapply = 'fertility', time = 50,
+                                              npatches=3,  time = 50,
                                               max_group = 28,  # based on reading - carrying capacity 
                                               dispersal_stages = c("Adult_f", "Adult_m"),
                                               return.vec=TRUE)

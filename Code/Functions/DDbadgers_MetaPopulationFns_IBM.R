@@ -9,21 +9,21 @@
 # Hmat[p, s] = probability that a dispersing individual of stage s chooses
 # patch p as its destination. Low-density patches are more attractive.
 # Each dispersing-stage column sums to 1 across patches.
-ddHmat <- function(stagenames, dispersal_stages,
+ddHmat <- function(survery_stages, dispersal_stages,
                    npatches,
                    group_size,                 # current size of every group
                    max_group,                  # carrying capacity (single value or vector)
                    steepness = 0.2) {          # higher = sharper preference for low density. 
                                                # set to 0.2 to allow some low density attraction but avoids very 
   
-  if (!all(dispersal_stages %in% stagenames)) {
-    stop("dispersal_stages must all be present in stagenames.")
+  if (!all(dispersal_stages %in% survery_stages)) {
+    stop("dispersal_stages must all be present in survery_stages.")
   }
   if (length(group_size) != npatches) {
     stop("You must provide the size of each group.")
   }
   
-  I_arrivers <- which(stagenames %in% dispersal_stages)
+  I_arrivers <- which(survery_stages %in% dispersal_stages)
   xhalf = 0.3 * max_group    # group size where attractiveness = 0.5, varies depending on what we set max group
   
   # attractiveness weight per patch: ~1 when empty, 0.5 at xhalf, -> 0 when large
@@ -36,8 +36,8 @@ ddHmat <- function(stagenames, dispersal_stages,
     p_arrive <- round(weight / sum(weight), 3)  # otherwise, what is the relative weight 
   }
   
-  Hmat <- matrix(0, nrow = npatches, ncol = length(stagenames))
-  colnames(Hmat) <- stagenames
+  Hmat <- matrix(0, nrow = npatches, ncol = length(survery_stages))
+  colnames(Hmat) <- survery_stages
   rownames(Hmat) <- paste0("patch_", seq_len(npatches))
   
   for (s in I_arrivers) {
@@ -57,7 +57,6 @@ proj_meta_DDdisp_norem_IBM <- function(Umat,
                                        npatches,
                                        time,
                                        max_group = 28,
-                                       DDapply="fertility",
                                        dispersal_stages = c("Adult_f", "Adult_m"),
                                        return.vec=TRUE){
   # input checks
@@ -274,7 +273,6 @@ proj_meta_nodisp_norem_IBM <- function(Umat,     # must be a big matrix with dia
                                        stagenames,
                                        npatches,
                                        time,
-                                       DDapply="fertility",
                                        return.vec=TRUE){
   # input checks
   if (time <= 1) {stop("Time must be a positive integer")
@@ -418,7 +416,6 @@ proj_meta_fixeddisp_norem_IBM <- function(Umat,
                                           stagenames,
                                           npatches,
                                           time,
-                                          DDapply="fertility",
                                           dispersal_prob = 0.1,
                                           dispersal_stages = c("Adult_f", "Adult_m"),
                                           return.vec=TRUE){
@@ -625,7 +622,6 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
                                      npatches,
                                      time,
                                      max_group, 
-                                     DDapply="fertility",
                                      dispersal_stages = c("Adult_f", "Adult_m"),
                                      remyear = NULL,  # removal year = vector of years 
                                      rem_strat = "random",  # not used
@@ -696,7 +692,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
   if (is.numeric(remyear) == TRUE) {
     Nremoved <- numeric(length(remyear))      # how many removed total each year
     Remgroup <- matrix(0, nrow = length(remyear), ncol = npatches)    # how many removed per group per year (col per group)
-    Remvec <- matrix(0, nrow = length(remyear), ncol =nStages*npatches)  
+    Remvec <- matrix(0, nrow = length(remyear), ncol = nStages*npatches)  
   }
   
   colnames(Vec) <- rep(stagenames, npatches)  # naming columns of matrix as stages 

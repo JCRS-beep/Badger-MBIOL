@@ -13,7 +13,7 @@ rem.proj <- function(Umat,   # MAX SURVIVAL
                      params, 
                      stagenames, 
                      time, 
-                     DDapply="fertility", 
+
                      intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                      remyear = integer(0),  # removal year = vector of years 
                      rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -75,7 +75,7 @@ rem.proj <- function(Umat,   # MAX SURVIVAL
     
     # ricker density dependence each year
     thisN <- sum(Vec[i,])  # pop sizes sums row i for cols included in N
-    thisAmat <- apply.DD(params, Umat, thisN, DDapply, stagenames,   
+    thisAmat <- apply.DD(params, Umat, thisN,  stagenames,   
                          thisNf,        
                          thisNm  
                         )    
@@ -226,7 +226,6 @@ multi.rem <- function(Umat,   # MAX SURVIVAL
                       params, 
                       stagenames, 
                       time,     
-                      DDapply="fertility", 
                       intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                       remyear = integer(0),  # removal year = vector of years 
                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -292,7 +291,7 @@ multi.rem <- function(Umat,   # MAX SURVIVAL
     
     # ricker density dependence each year
     thisN <- sum(Vec[i,])  # pop sizes sums row i for cols included in N
-    thisAmat <- apply.DD(params, Umat, thisN, DDapply, stagenames,   
+    thisAmat <- apply.DD(params, Umat, thisN,  stagenames,   
                          thisNf,        
                          thisNm)    
     
@@ -454,7 +453,6 @@ repeat.proj <- function(func = "goal",
                         params,
                         stagenames, # needed for mating func
                         time = 20, 
-                        DDapply="fertility", 
                         intensity= NULL,  # percentage you want REMOVED from pop at time T=ry
                         remyear = NULL,  # removal year = decrease from following year
                         rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -477,7 +475,6 @@ repeat.proj <- function(func = "goal",
                            params, 
                            stagenames,
                            time, 
-                           DDapply,
                            intensity,  # percentage you want REMOVED from pop at time T=ry
                            remyear,  # removal year = decrease from following year
                            rem_strat,  # if specified removals, "adults, females, yearlings, males, yearling females, 
@@ -490,7 +487,6 @@ repeat.proj <- function(func = "goal",
                              params, 
                               stagenames,
                               time, 
-                              DDapply,
                               intensity,  # percentage you want REMOVED from pop at time T=ry
                               remyear,  # removal year = decrease from following year
                               rem_strat,  # if specified removals, "adults, females, yearlings, males, yearling females, 

@@ -11,7 +11,7 @@ proj_meta_nodisp_rem <- function(Umat,
                                  stagenames, 
                                  npatches,
                                  time,     
-                                 DDapply="fertility", 
+                                 
                                  remyear = NULL,  # removal year = vector of years 
                                  rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                  bias = NULL , # strength of bias as percentage (range??)
@@ -98,7 +98,7 @@ proj_meta_nodisp_rem <- function(Umat,
       
       # ricker density dependence each year
       subN <- sum(Vec[i,(1+4*(p-1)):(4*p)])  # pop sizes sums row i for cols corresponding to group size in patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN, stagenames,   
                           subNf,        
                           subNm)    
       
@@ -277,7 +277,7 @@ debug_proj <- proj_meta_nodisp_rem(threepatch_Umat,
                                   stagenames = stages, 
                                   npatches = 3,
                                   time = 50,     
-                                  DDapply="fertility", 
+                                  
                                   remyear = c(3:5),  # removal year = vector of years 
                                   rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                   bias = NULL , # strength of bias as percentage (range??)
@@ -291,7 +291,7 @@ test_proj <- proj_meta_nodisp_rem(threepatch_Umat, n0_3patch,
                                         stagenames = stages, 
                                         npatches = 3,
                                         time = 50,     
-                                        DDapply="fertility", 
+                                        
                                         remyear = integer(0),  # removal year = vector of years 
                                         rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                         bias = NULL , # strength of bias as percentage (range??)
@@ -305,7 +305,7 @@ test_proj_rem <- proj_meta_nodisp_rem(threepatch_Umat, n0_3patch,
                                       stagenames = stages, 
                                       npatches = 3,
                                       time = 50,     
-                                      DDapply="fertility", 
+                                      
                                       remyear = c(10:16),  # removal year = vector of years 
                                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                       bias = NULL , # strength of bias as percentage (range??)
@@ -325,7 +325,7 @@ test_DDdisp_rem <- proj_meta_DDdisp_rem(threepatch_Umat, n0_3patch,
                                         stagenames = stages, 
                                         npatches = 3,
                                         time = 50,     
-                                        DDapply="fertility", 
+                                        
                                         dispersal_stages = c("Adult_f", "Adult_m"),
                                         remyear = 10,  # removal year = vector of years 
                                         rem_strat = "random",  # if specified 
@@ -384,7 +384,6 @@ output <- proj_meta_DDdisp_norem(ten_patch_umat,
                                  new_params, 
                                  stages, 
                                  npatches = 10,
-                                 DDapply = 'fertility', 
                                  time = 100,
                                  dispersal_stages = c("Adult_f", "Adult_m"),
                                  return.vec = TRUE)

@@ -9,7 +9,6 @@ dd.proj <- function(Umat,   # MAX SURVIVAL
                     stagenames, 
                     time,     # how far to project
                     memberN=NULL,  # which individuals contribute to pop size? (as vec)
-                    DDapply="matrix",  
                     Mfunction= "Min",
                     return.vec= TRUE) {   # return Fmat from mating func
   # Time 
@@ -69,7 +68,7 @@ dd.proj <- function(Umat,   # MAX SURVIVAL
     
     # ricker density dependence each year
     thisN <- sum(Vec[i,memberN])  # pop sizes sums row i for cols included in N
-    thisAmat <- apply.DD(params, thisFmat, Umat, thisN, DDapply)  # entire pop size used to calculate ricker, apply to recruitment - how to limit births based on U?
+    thisAmat <- apply.DD(params, thisFmat, Umat, thisN)  # entire pop size used to calculate ricker, apply to recruitment - how to limit births based on U?
     
     Vec[(i + 1), ] <- thisAmat %*% Vec[i, ]  # following year stage vector is this Amat* this year pop structure - incorporate U here for max no. births?
     Pop[i + 1] <- sum(Vec[(i + 1), ])

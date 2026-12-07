@@ -13,13 +13,12 @@ output<- proj_meta_nodisp_norem(threepatch_Umat,
                                 stages,
                                 npatches = 3,
                                 time = 30,
-                                DDapply="fertility",
                                 return.vec= TRUE)   
 
 
 # Testing fixed dispersal projection with unequal initial outputs
 output <- proj_meta_fixeddisp_norem(threepatch_Umat, n0_3patch, params, stages, 
-                                    npatches=3, DDapply = 'fertility', time = 50,
+                                    npatches=3,  time = 50,
                                     dispersal_prob=0.1, 
                                     dispersal_stages = c("Adult_f", "Adult_m"),
                                     return.vec = TRUE)
@@ -49,7 +48,7 @@ meta_fixeddisp_norem_oldparams <- meta_fixeddisp_norem_pop + meta_fixeddisp_nore
 
 # Testing fixed dispersal projection with new params
 output <- proj_meta_fixeddisp_norem(threepatch_Umat, n0_3patch, meta_params, stages, 
-                                    npatches=3, DDapply = 'fertility', time = 100,
+                                    npatches=3, time = 100,
                                     dispersal_prob = 0.2, 
                                     dispersal_stages = c("Adult_f", "Adult_m"),
                                     return.vec = TRUE)
@@ -79,7 +78,7 @@ meta_fixeddisp_norem_newparams <- meta_fixeddisp_norem_pop + meta_fixeddisp_nore
 ## DENSITY DEPENDENCE ---------
 # old params and density dependent movement 
 output <- proj_meta_DDdisp_norem(threepatch_Umat, n0_3patch, params, stages, 
-                                 npatches=3, DDapply = 'fertility', time = 50,
+                                 npatches=3,  time = 50,
                                  dispersal_stages = c("Adult_f", "Adult_m"),
                                  return.vec=TRUE)
 
@@ -108,7 +107,7 @@ meta_DDdisp_norem_oldparams <- meta_DDdisp_norem_pop + meta_DDdisp_norem_group
 
 #new params and density dependent movement 
 output <- proj_meta_DDdisp_norem(threepatch_Umat, n0_3patch, meta_params, stages, 
-                       npatches=3, DDapply = 'fertility', time = 50,
+                       npatches=3,  time = 50,
                                    dispersal_stages = c("Adult_f", "Adult_m"),
                                    return.vec=TRUE)
 
@@ -147,7 +146,7 @@ test_proj_rem1 <- proj_meta_nodisp_rem(threepatch_Umat, n0_3patch,
                                       stagenames = stages, 
                                       npatches = 3,
                                       time = 50,     
-                                      DDapply="fertility", 
+  
                                       remyear = 10,  # removal year = vector of years 
                                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                       bias = NULL , # strength of bias as percentage (range??)
@@ -160,7 +159,7 @@ test_proj_rem2 <- proj_meta_nodisp_rem(threepatch_Umat, n0_3patch,
                                       stagenames = stages, 
                                       npatches = 3,
                                       time = 50,     
-                                      DDapply="fertility", 
+  
                                       remyear = c(10:14),  # removal year = vector of years 
                                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                       bias = NULL , # strength of bias as percentage (range??)
@@ -173,7 +172,7 @@ test_proj_rem3 <- proj_meta_nodisp_rem(threepatch_Umat, n0_3patch,
                                       stagenames = stages, 
                                       npatches = 3,
                                       time = 50,     
-                                      DDapply="fertility", 
+  
                                       remyear = c(10:19),  # removal year = vector of years 
                                       rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                       bias = NULL , # strength of bias as percentage (range??)
@@ -219,7 +218,7 @@ meta_nodisp_rem_newparams <- proj_meta_nodisp_rem(threepatch_Umat, n0_3patch,
                                        stagenames = stages, 
                                        npatches = 3,
                                        time = 50,     
-                                       DDapply="fertility", 
+   
                                        remyear = 10,  # removal year = vector of years 
                                        rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                        bias = NULL , # strength of bias as percentage (range??)
@@ -244,7 +243,7 @@ meta_DDdisp_rem_oldp <- proj_meta_DDdisp_rem(threepatch_Umat, n0_3patch,
                                         stagenames = stages, 
                                         npatches = 3,
                                         time = 50,     
-                                        DDapply="fertility", 
+    
                                         dispersal_stages = c("Adult_f", "Adult_m"),
                                         remyear = 10,  # removal year = vector of years 
                                         rem_strat = "random",  # if specified 
@@ -273,7 +272,7 @@ test_DDdisp_rem_newp <- proj_meta_DDdisp_rem(threepatch_Umat, n0_3patch,
                                         stagenames = stages, 
                                         npatches = 3,
                                         time = 50,     
-                                        DDapply="fertility", 
+    
                                         dispersal_stages = c("Adult_f", "Adult_m"),
                                         remyear = 10,  # removal year = vector of years 
                                         rem_strat = "random",  # if specified 

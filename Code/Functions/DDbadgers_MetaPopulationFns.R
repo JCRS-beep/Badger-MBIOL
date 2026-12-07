@@ -35,7 +35,7 @@ proj_meta_nodisp_norem<- function(Umat,     # must be a big matrix with diaongal
                                   stagenames,
                                   npatches,
                                   time,
-                                  DDapply="fertility",
+                                  
                                   return.vec=TRUE){
   # input checks
   if (time <= 1) stop("Time must be a positive integer")
@@ -98,7 +98,7 @@ proj_meta_nodisp_norem<- function(Umat,     # must be a big matrix with diaongal
       
       # ricker density dependence each year
       subN <- sum(Vec[i,(1+4*(p-1)):(4*p)])  # pop sizes sums row i for cols corresponding to group size in patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN,  stagenames,   
                           subNf,        
                           subNm)    
       
@@ -168,7 +168,7 @@ proj_meta_fixeddisp_norem <- function(Umat,
                                      stagenames,
                                      npatches,
                                      time,
-                                     DDapply="fertility",
+                                     
                                      dispersal_prob = 0.1,
                                      dispersal_stages = c("Adult_f", "Adult_m"),
                                      return.vec=TRUE){
@@ -284,7 +284,7 @@ proj_meta_fixeddisp_norem <- function(Umat,
       
       # ricker density dependence
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN,  stagenames,   
                           subNf,        
                           subNm)    
       
@@ -400,7 +400,7 @@ proj_meta_DDdisp_norem <- function(Umat,
                                    stagenames,
                                    npatches,
                                    time,
-                                   DDapply="fertility",
+                                   
                                    dispersal_stages = c("Adult_f", "Adult_m"),
                                    return.vec=TRUE){
   # input checks
@@ -527,7 +527,7 @@ proj_meta_DDdisp_norem <- function(Umat,
       
       # ricker density dependence
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN, stagenames,   
                           subNf,        
                           subNm)    
       
@@ -626,7 +626,7 @@ proj_meta_nodisp_rem <- function(Umat,
                                  stagenames, 
                                  npatches,
                                  time,     
-                                 DDapply="fertility", 
+            
                                  remyear = NULL,  # removal year = vector of years 
                                  rem_strat = "random",  # if specified removals, "adults, females, yearlings, males, yearling females, 
                                  bias = NULL , # strength of bias as percentage (range??)
@@ -713,7 +713,7 @@ proj_meta_nodisp_rem <- function(Umat,
       
       # ricker density dependence each year
       subN <- sum(Vec[i,(1+4*(p-1)):(4*p)])  # pop sizes sums row i for cols corresponding to group size in patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN,  stagenames,   
                           subNf,        
                           subNm)    
       
@@ -889,7 +889,7 @@ proj_meta_DDdisp_rem <- function(Umat,
                                  stagenames,
                                  npatches,
                                  time,
-                                 DDapply="fertility",
+                                 
                                  dispersal_stages = c("Adult_f", "Adult_m"),
                                  remyear = NULL,  # removal year = vector of years 
                                  rem_strat = "random",  # if specified 
@@ -1042,7 +1042,7 @@ proj_meta_DDdisp_rem <- function(Umat,
       
       # ricker density dependence
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
-      subAmat <- apply.DD(params, thisUmat, subN, DDapply, stagenames,   
+      subAmat <- apply.DD(params, thisUmat, subN,  stagenames,   
                           subNf,        
                           subNm)    
       
