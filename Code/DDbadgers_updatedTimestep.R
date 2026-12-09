@@ -16,13 +16,13 @@
 # DD dispersal probability matrix ----
 # social groups range 1 - 27, not observed larger than this,
 # Dispersal prob calculated with logistic between 0 - 0.3, 
-# Dispersal equal for males and females in each patch - should vary! Vary with stage?
+# Dispersal equal for males and females in each patch - should vary with sex and stage
 ddDmat_IBM <- function(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"),   # has to include pregnant fems
                    dispersal_stages, 
                    npatches, 
                    group_size) {    # what is the carrying capacity (can be vector (k per patch))
   
-  # getting the index of each stage
+  # getting the index of each stage - to check 
   I_Af <- which(survey_stages=="Adult_f")
   I_pAf <- which(survey_stages=="Preg_Adult_f")   # include pregnant adults
   I_Am <- which(survey_stages=="Adult_m")
@@ -30,7 +30,7 @@ ddDmat_IBM <- function(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", 
   I_Ym <- which(survey_stages=="Yearling_m")
   
   if (is.null(I_Af) | is.null(I_pAf) | is.null(I_Am) | is.null(I_Yf) | is.null(I_Ym)){
-    stop("stagenames must include the following  stages, in any order: 
+    stop("survey_stages must include the following  stages, in any order: 
          'Yearling_f', 'Adult_f', 'Preg_Adult_f', Yearling_m' and 'Adult_m'")
   }
   
@@ -60,21 +60,17 @@ ddDmat_IBM <- function(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", 
 
 # Issues in this - clashes between stagenames used - some ned to include pregnant_females while stages remain 4
 
-updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
+updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
                                      initial,
                                      stagedist,  # proportion of each stage (no longer used - individuals are sampled)
                                      params,
-                                     stagenames = c("Yealring_f", "Yealring_m", "Adult_f", "Adult_m"),  
+                                     stagenames = c("Yearling_f", "Adult_f"  , "Yearling_m" ,"Adult_m" ),  
                                      npatches,
                                      time,
                                      max_group = 28,
-                                     survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"),
-                                     dispersal_stages = c("Adult_f", "Adult_m"),
-                                     remyear = NULL,  # removal year = vector of years 
-                                     rem_strat = "random",  # not used
-                                     bias = NULL,           # not used
-                                     return.vec= TRUE, 
-                                     return.remvec = FALSE){
+                                     survey_stages = c("Yearling_f", "Adult_f", "Yearling_m", "Adult_m", "pAdult_f"),
+                                     dispersal_stages = c("Adult_f", "Adult_m", "pAdult_f"),
+                                     return.vec= TRUE){
   # input checks
   if (time <= 1) {stop("Time must be a positive integer")
   } else {time <- as.integer(time)}
@@ -100,10 +96,11 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
   
   # Check that they used "Adult_f" and "Adult_m" in the stage names, since we
   # use a mating function that looks for those.
-  I_Af<- which(stagenames=="Adult_f")
-  I_Am<- which(stagenames=="Adult_m")
-  I_Yf<- which(stagenames=="Yearling_f")
-  I_Ym<- which(stagenames=="Yearling_m")
+  I_Af <- which(survey_stages=="Adult_f")
+  I_Am <- which(survey_stages=="Adult_m")
+  I_Yf <- which(survey_stages=="Yearling_f")
+  I_Ym <- which(survey_stages=="Yearling_m")
+  I_pAf <- which(survey_stages=="pAdult_f")
   if (is.null(I_Af) | is.null(I_Am) | is.null(I_Yf) | is.null(I_Ym)){
     stop("To use the mating function and density dependence, the function call 
          expects the stagenames to include the following four stages, in any order: 
@@ -121,7 +118,7 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
   Vec <- matrix(0, ncol = length(stagenames)*npatches, nrow = time + 1)  # matrix to fill with stage abundance.  row= time, col= stage
   Pop <- numeric(length= (time + 1))       # vector to fill with total pop size each year
   Group <- matrix(0, ncol = npatches, nrow = time+1)   # group sizes each year
-  Leavers <- matrix(0, ncol = ncol(Vec), nrow = time)   # matrix to fill with the number of individuals leaving each patch each year (by each stage)
+  Leavers <- matrix(0, ncol = length(survey_stages)*npatches, nrow = time)   # matrix to fill with the number of individuals leaving each patch each year (by each stage)
   
   colnames(Vec) <- rep(stagenames, npatches)  # naming columns of matrix as stages 
   rownames(Vec) <- 0:(time)   # rows correspond to each year of projection. Row 0 = initial or n0
@@ -142,30 +139,31 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
     
     # initial survey 
     # getting index positions for each stage
-    yearlingfems <- seq(from=I_Yf, by=length(stagenames), to=length(Vec[i,]))
-    adultfems <- seq(from=I_Af, by=length(stagenames), to=length(Vec[i,]))
-    yearlingmales<- seq(from=I_Ym, by=length(stagenames), to=length(Vec[i,]))
-    adultmales<- seq(from=I_Am, by=length(stagenames), to=length(Vec[i,]))
+    yearlingfems <- seq(from=I_Yf, by=length(stagenames), to=length(stagenames)*npatches)
+    adultfems <- seq(from=I_Af, by=length(stagenames), to=length(stagenames)*npatches)
+    yearlingmales<- seq(from=I_Ym, by=length(stagenames), to=length(stagenames)*npatches)
+    adultmales<- seq(from=I_Am, by=length(stagenames), to=length(stagenames)*npatches)
+    
     # filling in adbunance per group
     thisYearlingfems <- Vec[i, yearlingfems]
     thisYearlingmales <- Vec[i, yearlingmales]
     thisAdultmales <- Vec[i, adultmales]
     
     totalAdultfems <- Vec[i, adultfems]   # total adult females both pregnant and not
+    
+    if(i == 1){   # first year of projection, we need to assign pregnant females)
     thisPregnantfems <- round(0.25 * totalAdultfems)    # how many of total are pregnant? 
                                                      ### For now use 25%,but Check rogers 1997 (and analysis script) for DD prop reproducing
-    thisAdultfems <- totalAdultfems - thisPregnantfems  # any remaining are not pregnant
-    
-    survey_vec <- vector(length = npatches * length(survey_stages))   
-    v <- c(thisYearlingfems, thisYearlingmales, thisAdultfems, thisAdultmales, thisPregnantfems)     # yf, ym, af, am, # paf in 5th position # 
-    survey_mat <- matrix(v, nrow = npatches, ncol = length(survey_vec), byrow = FALSE)
-   # survey_vec[] <- 
-      #as.data.frame(c(thisYearlingfems, thisYearlingmales, thisAdultmales, thisAdultfems, thisPregnantfems))     # tabulate these vecs to get a Vec style output of each stage
-    
+    } else(thisPregnantfems <- new_pregfems)  # subsequent years, we use the number of pregnant females from last year
+    survey_vec <- vector(length = npatches * length(survey_stages))   # this survey vector includes 5 'stages' (pregnant = 5)
+  
+    v <- c(thisYearlingfems, thisAdultfems,thisYearlingmales, thisAdultmales, thisPregnantfems)     # yf, ym, af, am, paf in 5th position # 
+    survey_mat <- matrix(v, nrow = npatches, ncol = length(survey_stages), byrow = FALSE)    # each row is stage abundance per patch
+    colnames(survey_mat) <- survey_stages
+    survey_vec <- as.vector(t(survey_mat))
    
-    ## dispersal process:
-    ## UPDATED DDmat creation counts pregnant females in movers
-    prob_leaving <- ddDmat_IBM(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"), 
+    ## dispersal process: UPDATED DDmat creation counts pregnant females in movers
+    prob_leaving <- ddDmat_IBM(survey_stages, 
                                dispersal_stages, # names of all stages, names of only dispersing stages
                                npatches, # number of patches
                                group_size = sizes)
@@ -173,13 +171,11 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
     prob_leaving<- as.vector(t(prob_leaving))
     
     # individuals leaving patches
-    leavers <- rbinom(n = length(Vec[i,]),     
-                      size = Vec[i,],
+    leavers <- rbinom(n = length(survey_vec),       # how many observations
+                      size = survey_vec,            # how many trials
                       prob = prob_leaving)
     
-    #### Arrival process: Needs updating to density dependence! for now, let's
-    #say probability of arrival is equal for all patches other than the
-    #departure patch
+    #### Arrival process: which leavers arrive where
     prob_arrival <- ddHmat(survey_stages,
                            dispersal_stages,
                            npatches,
@@ -187,10 +183,12 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
                            max_group,                  # carrying capacity (single value or vector)
                            steepness = 0.2)
     
+    prob_arriving <- as.vector(t(prob_arrival))
+    
     # individuals arriving to patches
-    arrivers <- matrix(0, nrow=npatches, ncol=length(survey_stages))   # individuals arriving in other patches length = 5
+    arrivers <- matrix(0, nrow=npatches, ncol=length(survey_stages))   # individuals arriving in other patches length = 5 - work in vec instead of matrix
     for (p in 1:npatches){
-      Ipatch <- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
+      Ipatch <- (1+5*(p-1)):(5*p) # indices of the patch rows/cols in Vec and Umat - updated to include 5 entries
       subleavers<- leavers[Ipatch]
       if (sum(subleavers)<1){ next }   # only continues if there are individuals leaving current patch
       # possible destinations
@@ -216,13 +214,13 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
       stop('Code bug: the number of leavers does not equal the number of arrivers during dispersal step.')
     }
     
-    postdispVec<- Vec[i,] - leavers + arrivers    
+    postdispVec<- survey_vec - leavers + arrivers      # number of individuals per patch after moving
     Leavers[i,] <- leavers # assigning leavers vec to relevant row in Leavers matrix
     
     # Next, individuals reproduce in their new patches:
     births<- rep(0, length(postdispVec))
     for (p in 1:npatches){
-      Ipatch<- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
+      Ipatch<- (1+5*(p-1)):(5*p) # indices of the patch rows/cols in Vec and Umat
       
       # Nf calculation
       subNf <- sum(postdispVec[(4*(p-1)+I_Af)], postdispVec[(4*(p-1)+I_Yf)])    # Nf sums yearling and adult fems in Vec matrix
@@ -231,31 +229,65 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
       # ricker density dependence
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
       repro <- badger_repro_IBM(params, subN, subNf, subNm)
+      
       # Each female has a Poisson-distributed clutch size with mean size equal to repro:
-      subbirths<- rpois(postdispVec[Ipatch[I_Af]], repro)
+      subbirths<- rpois(postdispVec[Ipatch[I_Af]], repro)   # repro value includes ricker funtion, clutch size and cub survival 
       # Those offspring are female with binomial probability 0.5:
-      female_births<- rbinom(n=1, size=sum(subbirths), prob=0.5)
+      female_births<- rbinom(n=1, size=sum(subbirths), prob= 0.5)
       male_births<- sum(subbirths) - female_births       # any non-female births assigned male 
       
       births[Ipatch[I_Yf]]<- female_births   # births at start of year that survive until yearling age at the start of year i+1
       births[Ipatch[I_Ym]]<- male_births
     }
     
-    # Next, we apply survival and growth to the postdispVec:
-    prob_surv<- colSums(Umat) # survival probabilities for all stages/patches
+    # FROM HERE, WE CHANGE FROM 5 STAGES TO 4
+    # no longer need to count pregnant fems separate after births
+    postbirthVec <- vector(length = ncol(Vec))
+    
+    for(p in 1:npatches){
+      # 2 seperate indexing sty;es needed - with 4 or 5 stages
+      old_Ipatch<- (1+5*(p-1)):(5*p) # indices of the patch rows/cols in postdispVec
+      new_Ipatch<- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
+      
+      postbirthVec[new_Ipatch[I_Yf]] <- postdispVec[old_Ipatch[I_Yf]]
+      postbirthVec[new_Ipatch[I_Ym]] <- postdispVec[old_Ipatch[I_Ym]]
+      postbirthVec[new_Ipatch[I_Am]] <- postdispVec[old_Ipatch[I_Am]]
+      postbirthVec[new_Ipatch[I_Af]] <- postdispVec[old_Ipatch[I_Af]] + postdispVec[p*I_pAf]  # combining pregnant into adult fem group
+    }
+  
+    # Next, we apply survival to the postbirthVec - no stage transitions happen yet
+    prob_surv<- colSums(Umat) # survival probabilities for all stages/patches, round? 
     ### Note that the input params could be updated to be a survival probability vector instead of a matrix
-    postsurvVec<- rbinom(n = length(postdispVec),
-                         size = postdispVec,
+    
+    postsurvVec <- rbinom(n = length(postbirthVec),      
+                         size = postbirthVec,
                          prob = prob_surv)
-    # when yearlings survive, they become adults. Adults that survive stay in their class.
-    postsurvVec[adultfems]<- postsurvVec[adultfems]+postsurvVec[yearlingfems]
-    postsurvVec[yearlingfems]<- 0
     
-    postsurvVec[adultmales]<- postsurvVec[adultmales]+postsurvVec[yearlingmales]
-    postsurvVec[yearlingmales]<- 0
     
-    # Finally, we add the postsurvival vector and the births to get next year's counts:
-    Vec[(i+1),]<- postsurvVec + births   # combining yearling and adult survival with surviving cubs born this
+    ### CULLS WOULD HAPPEN HERE
+    # using post surv vec with 4 stages (original structure w/o preg fems)
+    # remove individuals from survival vec, still storing births from start of year
+    
+    
+    # DD pregnancy
+    # some females will then become pregnant for next year, based on density dependence and mating function
+    preg_prob <- rnorm(3, mean = 0.3, sd = 0.1)      # new function to calculate proportion of females likely to become pregnant based of THIS patch density
+                      # shpuld vary between 0.2-0.4 - temp solution 
+    new_pregfems <- rbinom(n = length(postsurvVec[adultfems]), 
+                           size = postsurvVec[adultfems],    # sample from all surviving females
+                           prob = preg_prob)   
+    
+    # when yearlings survive, they become adults. Adults that survive stay in their class
+    postsurvVec[adultfems]<- postsurvVec[adultfems] + postsurvVec[yearlingfems]
+    postsurvVec[adultmales]<- postsurvVec[adultmales] + postsurvVec[yearlingmales]
+    
+    for( p in 1:npatches){
+    postsurvVec[yearlingmales]<- births[5*(p-1)+I_Ym]   # cubs that survive this year become yearlings
+    postsurvVec[yearlingfems]<- births[5*(p-1)+I_Yf]
+    }
+    
+    # Finally, we add the postsurvival vector to get next year's counts:
+    Vec[(i+1),]<- postsurvVec    # combining yearling and adult survival with surviving cubs born this year 
     
     # group sizes next year
     sizes <- vector()
@@ -295,3 +327,25 @@ updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
     return(Pop)
   }
 }
+
+
+
+
+
+
+## Including culls in timestep
+updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
+                                               initial,
+                                               stagedist,  # proportion of each stage (no longer used - individuals are sampled)
+                                               params,
+                                               stagenames = c("Yearling_f", "Adult_f"  , "Yearling_m" ,"Adult_m" ),  
+                                               npatches,
+                                               time,
+                                               max_group = 28,
+                                               survey_stages = c("Yearling_f", "Adult_f", "Yearling_m", "Adult_m", "pAdult_f"),
+                                               dispersal_stages = c("Adult_f", "Adult_m", "pAdult_f"),
+                                               remyear = NULL,  # removal year = vector of years 
+                                               rem_strat = "random",  # not used
+                                               bias = NULL,           # not used
+                                               return.vec= TRUE, 
+                                               return.remvec = FALSE)

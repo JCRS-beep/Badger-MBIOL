@@ -9,21 +9,21 @@
 # Hmat[p, s] = probability that a dispersing individual of stage s chooses
 # patch p as its destination. Low-density patches are more attractive.
 # Each dispersing-stage column sums to 1 across patches.
-ddHmat <- function(survery_stages, dispersal_stages,
+ddHmat <- function(survey_stages, dispersal_stages,
                    npatches,
                    group_size,                 # current size of every group
                    max_group,                  # carrying capacity (single value or vector)
                    steepness = 0.2) {          # higher = sharper preference for low density. 
                                                # set to 0.2 to allow some low density attraction but avoids very 
   
-  if (!all(dispersal_stages %in% survery_stages)) {
+  if (!all(dispersal_stages %in% survey_stages)) {
     stop("dispersal_stages must all be present in survery_stages.")
   }
   if (length(group_size) != npatches) {
     stop("You must provide the size of each group.")
   }
   
-  I_arrivers <- which(survery_stages %in% dispersal_stages)
+  I_arrivers <- which(survey_stages %in% dispersal_stages)
   xhalf = 0.3 * max_group    # group size where attractiveness = 0.5, varies depending on what we set max group
   
   # attractiveness weight per patch: ~1 when empty, 0.5 at xhalf, -> 0 when large
@@ -36,8 +36,8 @@ ddHmat <- function(survery_stages, dispersal_stages,
     p_arrive <- round(weight / sum(weight), 3)  # otherwise, what is the relative weight 
   }
   
-  Hmat <- matrix(0, nrow = npatches, ncol = length(survery_stages))
-  colnames(Hmat) <- survery_stages
+  Hmat <- matrix(0, nrow = npatches, ncol = length(survey_stages))
+  colnames(Hmat) <- survey_stages
   rownames(Hmat) <- paste0("patch_", seq_len(npatches))
   
   for (s in I_arrivers) {
@@ -608,11 +608,6 @@ proj_meta_fixeddisp_norem_IBM <- function(Umat,
 
 
 ## JC notes - important to think through order in individual model
-## Removals carried out jun - nov after births and cub survival. 
-## Our year starts immediately before moving, then reproduction THEN births.  
-## Current order = move (for rep opportunity), mate and births happen simultaneously, Then we cull the new population size
-## Better order = births (from last years mating), move, mate, cull. 
-
 
 proj_meta_DDdisp_rem_IBM <- function(Umat,
                                      initial,
@@ -821,7 +816,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
       if(idx == 1){       # when idx = 1, remove 70% with goal 
         preN <- Pop[remyear[1]]  # population size pre cull
         Nrem <- round(preN * 0.7)   # goal to remove  - 70% of pop size before first rem  
-        Nrem <- min(Nrem, projN)    # cannot remove more individuals than are present
+        Nrem <- min(Nrem, preN)    # cannot remove more individuals than are present
         
         # equal number removed from each group
         group_remvec <- rep(Nrem %/% npatches, npatches)
@@ -856,7 +851,7 @@ proj_meta_DDdisp_rem_IBM <- function(Umat,
         
         # set seed for repeatability and use a normal dist instead
         Nrem <- round(trunc.norm(1, min, max)) # how many to remove this year using truncated norm dist between min and max values
-        Nrem <- min(Nrem, projN)    # cannot remove more individuals than are present
+        Nrem <- min(Nrem, preN)    # cannot remove more individuals than are present
         
         # each removed individual is assigned to a random group
         group_remvec <- tabulate(sample.int(npatches, size = Nrem, replace = TRUE), nbins = npatches)

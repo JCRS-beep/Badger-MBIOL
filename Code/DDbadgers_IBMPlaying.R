@@ -164,7 +164,8 @@ ggsave(filename = "metaIBM_DDdisp_rem_newparams.png",
 
 
 ## since we have changed the timestep organisation ----
-norem_test <- updated_proj_meta_DDdisp_rem_IBM(threepatch_Umat,    
+
+norem_test <- updated_proj_meta_DDdisp_norem_IBM(threepatch_Umat,    
                                      n0_3patch,
                                      stagedist,
                                      params,
@@ -172,11 +173,8 @@ norem_test <- updated_proj_meta_DDdisp_rem_IBM(threepatch_Umat,
                                      npatches = 3,
                                      time = 30,
                                      max_group = 28, 
-                                     survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", "pAdult_f", "Adult_m"),
-                                     dispersal_stages = c("Adult_f", "Adult_m"),
-                                     remyear = NULL,  # removal year = vector of years 
-                                     rem_strat = "random",  # not used
-                                     bias = NULL,           # not used
-                                     return.vec=TRUE, 
-                                     return.remvec = TRUE)
-
+                                     survey_stages = c("Yearling_f", "Yearling_m", "Adult_f", "pAdult_f", "Adult_m"),
+                                     dispersal_stages = c("Adult_f", "pAdult_f", "Adult_m"),
+                                           # not used
+                                     return.vec=TRUE)
+# able to project, but why do we get less individuals each year

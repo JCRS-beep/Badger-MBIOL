@@ -4,7 +4,8 @@
 # Last updated November 2026
 
 ## New version of DD reproduction without using an Amat:
-# function to create amat with dd reproduction
+## in updated timestep, births happen independent of mating function as mating has occured year before
+## separate mating function? As long as one male present *in each group* 
 badger_repro_IBM <- function(params, 
                      N,   # yearling and adults
                      Nf,        # Adult female abundance
@@ -16,16 +17,14 @@ badger_repro_IBM <- function(params,
   # Call to ricker() function
   rick <- ricker(params, N)    # rick = multiplier to be applied to fertility later
   
-  # Call to mating.func()
-  f <- mating.func(params,     # density dependent parameters
-                   Nf,        # Adult  females
-                   Nm)             # Adult  males
-  
   S <- params$Sc_max
-  repro <- f* S * rick
+  K <- params$rep_K
+  repro <- S * K * rick    # cub survival, clutch size, dd multiplier
 
   return(repro) 
 }
+
+# mating function - checks for males present in the group, if not, no reproduction occurs
 
 
 ### Simple projection function for a metapopulation with no dispersal and no removals:
