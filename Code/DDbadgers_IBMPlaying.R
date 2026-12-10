@@ -165,16 +165,15 @@ ggsave(filename = "metaIBM_DDdisp_rem_newparams.png",
 
 ## since we have changed the timestep organisation ----
 
-norem_test <- updated_proj_meta_DDdisp_norem_IBM(threepatch_Umat,    
-                                     n0_3patch,
-                                     stagedist,
-                                     params,
-                                     stages,
-                                     npatches = 3,
-                                     time = 30,
-                                     max_group = 28, 
-                                     survey_stages = c("Yearling_f", "Yearling_m", "Adult_f", "pAdult_f", "Adult_m"),
-                                     dispersal_stages = c("Adult_f", "pAdult_f", "Adult_m"),
-                                           # not used
-                                     return.vec=TRUE)
+norem_test <- updated_proj_meta_DDdisp_norem_IBM(Umat = threepatch_Umat,    
+                                                 initial = n0_3patch,
+                                                 stagedist,
+                                                 params,
+                                                 stagenames = stages,
+                                                 npatches = 3,
+                                                 time = 30,
+                                                 max_group = 28, 
+                                                 survey_stages = c("Yearling_f", "Adult_f", "Yearling_m", "Adult_m", "pAdult_f"),
+                                                 dispersal_stages = c("Adult_f", "Adult_m", "pAdult_f"),
+                                                 return.vec=TRUE)
 # able to project, but why do we get less individuals each year

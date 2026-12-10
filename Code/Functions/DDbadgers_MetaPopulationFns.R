@@ -5,11 +5,11 @@
 
 ## New version of DD reproduction without using an Amat:
 ## in updated timestep, births happen independent of mating function as mating has occured year before
-## separate mating function? As long as one male present *in each group* 
+## separate mating function - As long as one male present *in each group* 
 badger_repro_IBM <- function(params, 
-                     N,   # yearling and adults
-                     Nf,        # Adult female abundance
-                     Nm             # Adult males
+                     N   # yearling and adults
+                  #   , Nf,        # Adult female abundance
+                   #  Nm             # Adult males
 ) {   # returns the ricker-scaled average clutch size per female
   ## Note that this function assumes the stages are "Yearling_f, Adult_f,
   ## Yearling_m, Adult_m" in that order
@@ -25,7 +25,15 @@ badger_repro_IBM <- function(params,
 }
 
 # mating function - checks for males present in the group, if not, no reproduction occurs
-
+# assumes all mating takes place in groups after movement occurs - in reality, movement is continuous for mates
+badger_mating_IBM <- function(params, 
+                              N,   # yearling and adults
+                              Nf,        # Adult female abundance
+                              Nm)             # Adult males
+  
+{
+  
+}
 
 ### Simple projection function for a metapopulation with no dispersal and no removals:
 proj_meta_nodisp_norem<- function(Umat,     # must be a big matrix with diaongal Umats

@@ -58,7 +58,6 @@ ddDmat_IBM <- function(survey_stages = c("Yealring_f", "Yealring_m", "Adult_f", 
 } 
 
 
-# Issues in this - clashes between stagenames used - some ned to include pregnant_females while stages remain 4
 
 updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
                                      initial,
@@ -138,8 +137,8 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     }
     
     # initial survey 
-    # getting index positions for each stage
-    yearlingfems <- seq(from=I_Yf, by=length(stagenames), to=length(stagenames)*npatches)
+    # getting index positions for each stage - order yf, af, ym, am
+    yearlingfems <- seq(from=I_Yf, by=length(stagenames), to=length(stagenames)*npatches)   # indexing assumes length(stages) = 4 
     adultfems <- seq(from=I_Af, by=length(stagenames), to=length(stagenames)*npatches)
     yearlingmales<- seq(from=I_Ym, by=length(stagenames), to=length(stagenames)*npatches)
     adultmales<- seq(from=I_Am, by=length(stagenames), to=length(stagenames)*npatches)
@@ -155,6 +154,8 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     thisPregnantfems <- round(0.25 * totalAdultfems)    # how many of total are pregnant? 
                                                      ### For now use 25%,but Check rogers 1997 (and analysis script) for DD prop reproducing
     } else(thisPregnantfems <- new_pregfems)  # subsequent years, we use the number of pregnant females from last year
+    thisAdultfems <- totalAdultfems - thisPregnantfems   # remaining adult females are not pregnant
+    
     survey_vec <- vector(length = npatches * length(survey_stages))   # this survey vector includes 5 'stages' (pregnant = 5)
   
     v <- c(thisYearlingfems, thisAdultfems,thisYearlingmales, thisAdultmales, thisPregnantfems)     # yf, ym, af, am, paf in 5th position # 
@@ -218,20 +219,20 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     Leavers[i,] <- leavers # assigning leavers vec to relevant row in Leavers matrix
     
     # Next, individuals reproduce in their new patches:
-    births<- rep(0, length(postdispVec))
+    births<- rep(0, length(postdispVec))  # if this was shortened to same length as Vec, could sum births easier at end
     for (p in 1:npatches){
       Ipatch<- (1+5*(p-1)):(5*p) # indices of the patch rows/cols in Vec and Umat
       
       # Nf calculation
-      subNf <- sum(postdispVec[(4*(p-1)+I_Af)], postdispVec[(4*(p-1)+I_Yf)])    # Nf sums yearling and adult fems in Vec matrix
-      subNm <- sum(postdispVec[(4*(p-1)+I_Am)], postdispVec[(4*(p-1)+I_Ym)])   # Nm 
+      subNf <- sum(postdispVec[Ipatch[I_Af]], postdispVec[Ipatch[I_Yf]], postdispVec[Ipatch[I_pAf]])    # Nf sums yearling and all adult fems in Vec matrix
+      subNm <- sum(postdispVec[Ipatch[I_Am]], postdispVec[Ipatch[I_Ym]])   # Nm 
       
       # ricker density dependence
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
-      repro <- badger_repro_IBM(params, subN, subNf, subNm)
-      
+      repro <- badger_repro_IBM(params, subN #, subNf, subNm  # no longer need Nf and Nm
+      )
       # Each female has a Poisson-distributed clutch size with mean size equal to repro:
-      subbirths<- rpois(postdispVec[Ipatch[I_Af]], repro)   # repro value includes ricker funtion, clutch size and cub survival 
+      subbirths<- rpois(postdispVec[Ipatch[I_pAf]], repro)   # repro value includes ricker funtion, clutch size and cub survival 
       # Those offspring are female with binomial probability 0.5:
       female_births<- rbinom(n=1, size=sum(subbirths), prob= 0.5)
       male_births<- sum(subbirths) - female_births       # any non-female births assigned male 
@@ -242,17 +243,17 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     
     # FROM HERE, WE CHANGE FROM 5 STAGES TO 4
     # no longer need to count pregnant fems separate after births
-    postbirthVec <- vector(length = ncol(Vec))
+    postbirthVec <- vector(length = ncol(Vec))   
     
     for(p in 1:npatches){
-      # 2 seperate indexing sty;es needed - with 4 or 5 stages
-      old_Ipatch<- (1+5*(p-1)):(5*p) # indices of the patch rows/cols in postdispVec
-      new_Ipatch<- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
+      # 2 seperate indexing styles needed - with 4 or 5 stages
+      disp_Ipatch<- (1+5*(p-1)):(5*p) # indices of the patch rows/cols in postdispVec
+      birth_Ipatch<- (1+4*(p-1)):(4*p) # indices of the patch rows/cols in Vec and Umat
       
-      postbirthVec[new_Ipatch[I_Yf]] <- postdispVec[old_Ipatch[I_Yf]]
-      postbirthVec[new_Ipatch[I_Ym]] <- postdispVec[old_Ipatch[I_Ym]]
-      postbirthVec[new_Ipatch[I_Am]] <- postdispVec[old_Ipatch[I_Am]]
-      postbirthVec[new_Ipatch[I_Af]] <- postdispVec[old_Ipatch[I_Af]] + postdispVec[p*I_pAf]  # combining pregnant into adult fem group
+      postbirthVec[birth_Ipatch[I_Yf]] <- postdispVec[disp_Ipatch[I_Yf]]
+      postbirthVec[birth_Ipatch[I_Ym]] <- postdispVec[disp_Ipatch[I_Ym]]
+      postbirthVec[birth_Ipatch[I_Am]] <- postdispVec[disp_Ipatch[I_Am]]
+      postbirthVec[birth_Ipatch[I_Af]] <- postdispVec[disp_Ipatch[I_Af]] + postdispVec[disp_Ipatch[I_pAf]]  # combining pregnant into adult fem group
     }
   
     # Next, we apply survival to the postbirthVec - no stage transitions happen yet
@@ -271,7 +272,7 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     
     # DD pregnancy
     # some females will then become pregnant for next year, based on density dependence and mating function
-    preg_prob <- rnorm(3, mean = 0.3, sd = 0.1)      # new function to calculate proportion of females likely to become pregnant based of THIS patch density
+    preg_prob <- rnorm(npatches, mean = 0.3, sd = 0.05)      # new function to calculate proportion of females likely to become pregnant based of THIS patch density
                       # shpuld vary between 0.2-0.4 - temp solution 
     new_pregfems <- rbinom(n = length(postsurvVec[adultfems]), 
                            size = postsurvVec[adultfems],    # sample from all surviving females
@@ -281,13 +282,17 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     postsurvVec[adultfems]<- postsurvVec[adultfems] + postsurvVec[yearlingfems]
     postsurvVec[adultmales]<- postsurvVec[adultmales] + postsurvVec[yearlingmales]
     
-    for( p in 1:npatches){
-    postsurvVec[yearlingmales]<- births[5*(p-1)+I_Ym]   # cubs that survive this year become yearlings
-    postsurvVec[yearlingfems]<- births[5*(p-1)+I_Yf]
+    # removing yearling entries (they are now adults)
+    postsurvVec[yearlingfems] <- 0
+    postsurvVec[yearlingmales] <- 0
+    
+    for(p in 1:npatches){   
+    postsurvVec[((1+4*(p-1)):(4*p))[I_Yf]] <- births[((1+5*(p-1)):(5*p))[I_Yf]]
+    postsurvVec[((1+4*(p-1)):(4*p))[I_Ym]] <- births[((1+5*(p-1)):(5*p))[I_Ym]]   # cubs that survive this year become yearlings
     }
     
     # Finally, we add the postsurvival vector to get next year's counts:
-    Vec[(i+1),]<- postsurvVec    # combining yearling and adult survival with surviving cubs born this year 
+    Vec[(i+1),] <- postsurvVec    # combining yearling and adult survival with surviving cubs born this year 
     
     # group sizes next year
     sizes <- vector()
