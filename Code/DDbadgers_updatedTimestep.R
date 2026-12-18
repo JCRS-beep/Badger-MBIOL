@@ -104,7 +104,7 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     stop("To use the mating function and density dependence, the function call 
          expects the stagenames to include the following four stages, in any order: 
          'Yearling_f', 'Adult_f', 'Yearling_m' and 'Adult_m'")
-  }
+  } ####CH: you may want to update this check, if the pregnant adults must be included!
   
   # Check that the stages identified as dispersers are found in the stages surveyed at start of timestep:
   I_leavers<- which(survey_stages %in% dispersal_stages)    
@@ -164,8 +164,8 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     survey_vec <- as.vector(t(survey_mat))
    
     ## dispersal process: UPDATED DDmat creation counts pregnant females in movers
-    prob_leaving <- ddDmat_IBM(survey_stages, 
-                               dispersal_stages, # names of all stages, names of only dispersing stages
+    prob_leaving <- ddDmat_IBM(survey_stages, # names of all stages
+                               dispersal_stages, # names of only dispersing stages
                                npatches, # number of patches
                                group_size = sizes)
     # reshape prob_leaving into a vector with stages within patches:
@@ -231,7 +231,7 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
       subN <- sum(postdispVec[Ipatch])  # pop sizes sums row i for cols corresponding to patch p
       repro <- badger_repro_IBM(params, subN #, subNf, subNm  # no longer need Nf and Nm
       )
-      # Each female has a Poisson-distributed clutch size with mean size equal to repro:
+      # Each pregnant female has a Poisson-distributed clutch size with mean size equal to repro:
       subbirths<- rpois(postdispVec[Ipatch[I_pAf]], repro)   # repro value includes ricker funtion, clutch size and cub survival 
       # Those offspring are female with binomial probability 0.5:
       female_births<- rbinom(n=1, size=sum(subbirths), prob= 0.5)
@@ -239,6 +239,8 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
       
       births[Ipatch[I_Yf]]<- female_births   # births at start of year that survive until yearling age at the start of year i+1
       births[Ipatch[I_Ym]]<- male_births
+      ####CH: No, these births should be a hidden cub stage. They should not be 
+      # counted as yearlings that get moved up to the adult stage at the end of the year.
     }
     
     # FROM HERE, WE CHANGE FROM 5 STAGES TO 4
@@ -252,6 +254,8 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
       
       postbirthVec[birth_Ipatch[I_Yf]] <- postdispVec[disp_Ipatch[I_Yf]]
       postbirthVec[birth_Ipatch[I_Ym]] <- postdispVec[disp_Ipatch[I_Ym]]
+      ####CH: No, these births should be a hidden cub stage. They should not be 
+      # counted as yearlings that get moved up to the adult stage at the end of the year.
       postbirthVec[birth_Ipatch[I_Am]] <- postdispVec[disp_Ipatch[I_Am]]
       postbirthVec[birth_Ipatch[I_Af]] <- postdispVec[disp_Ipatch[I_Af]] + postdispVec[disp_Ipatch[I_pAf]]  # combining pregnant into adult fem group
     }
@@ -285,11 +289,15 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
     # removing yearling entries (they are now adults)
     postsurvVec[yearlingfems] <- 0
     postsurvVec[yearlingmales] <- 0
+    ####CH: After the survival is applied and the stages get advanced by 1, the 
+    # (hidden) cubs should get moved up to be yearlings.
     
     for(p in 1:npatches){   
     postsurvVec[((1+4*(p-1)):(4*p))[I_Yf]] <- births[((1+5*(p-1)):(5*p))[I_Yf]]
     postsurvVec[((1+4*(p-1)):(4*p))[I_Ym]] <- births[((1+5*(p-1)):(5*p))[I_Ym]]   # cubs that survive this year become yearlings
     }
+    ####CH: I'm a bit confused here. Didn't these births already get assigned to
+    # the yearling classes back up at line 259-260?
     
     # Finally, we add the postsurvival vector to get next year's counts:
     Vec[(i+1),] <- postsurvVec    # combining yearling and adult survival with surviving cubs born this year 
@@ -338,19 +346,19 @@ updated_proj_meta_DDdisp_norem_IBM <- function(Umat,
 
 
 
-## Including culls in timestep
-updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
-                                               initial,
-                                               stagedist,  # proportion of each stage (no longer used - individuals are sampled)
-                                               params,
-                                               stagenames = c("Yearling_f", "Adult_f"  , "Yearling_m" ,"Adult_m" ),  
-                                               npatches,
-                                               time,
-                                               max_group = 28,
-                                               survey_stages = c("Yearling_f", "Adult_f", "Yearling_m", "Adult_m", "pAdult_f"),
-                                               dispersal_stages = c("Adult_f", "Adult_m", "pAdult_f"),
-                                               remyear = NULL,  # removal year = vector of years 
-                                               rem_strat = "random",  # not used
-                                               bias = NULL,           # not used
-                                               return.vec= TRUE, 
-                                               return.remvec = FALSE)
+# ## Including culls in timestep
+# updated_proj_meta_DDdisp_rem_IBM <- function(Umat,
+#                                                initial,
+#                                                stagedist,  # proportion of each stage (no longer used - individuals are sampled)
+#                                                params,
+#                                                stagenames = c("Yearling_f", "Adult_f"  , "Yearling_m" ,"Adult_m" ),  
+#                                                npatches,
+#                                                time,
+#                                                max_group = 28,
+#                                                survey_stages = c("Yearling_f", "Adult_f", "Yearling_m", "Adult_m", "pAdult_f"),
+#                                                dispersal_stages = c("Adult_f", "Adult_m", "pAdult_f"),
+#                                                remyear = NULL,  # removal year = vector of years 
+#                                                rem_strat = "random",  # not used
+#                                                bias = NULL,           # not used
+#                                                return.vec= TRUE, 
+#                                                return.remvec = FALSE)
